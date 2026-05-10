@@ -1,0 +1,116 @@
+---
+title: "Výpočet dvojného integrálu pomocou Fubiniho vety"
+subtitle: "Projekt z aplikovanej matematiky"
+author: Fiodar Manko
+date: last-modified
+format: 
+  html:
+    embed-resources: true
+    other-links:
+     - text: "PDF verzia"
+       href: index.pdf
+     - text: "LibreOffice"
+       href: index.odt
+     - text: "Prezentacia"
+       href: slides.html
+     - text: "Dashboard"
+       href: db.html
+
+  pdf: default
+  odt: default
+  typst: 
+    columns: 2
+toc: true
+number-sections: true
+lang: sk
+bibliography: lit.bib
+nocite: |
+  @*
+crossref:
+  eq-prefix: "Rov. "
+  fig-prefix: "Obr. "
+  tbl-prefix: "Tab. "
+  sec-prefix: "Kap. "
+---
+
+## Motivačný úvod
+V analytickej praxi a aplikovanej matematike sa často stretávame s potrebou výpočtu objemov alebo obsahov plôch definovaných viacerými premennými. Fubiniho veta predstavuje kľúčový nástroj, ktorý umožňuje previesť dvojný integrál na postupnosť dvoch jednoduchých integrálov. Tento projekt demonštruje praktický výpočet a vizualizáciu v prostredí R.
+
+## Teoretické pozadie
+Nech $f(x, y)$ je spojitá funkcia na obdĺžniku $R = [a, b] \times [c, d]$. Potom podľa Fubiniho vety platí:
+$$
+\iint_R f(x,y) dA = \int_a^b \int_c^d f(x,y) \, dy \, dx
+$${#eq-fubini}
+
+V našom prípade budeme integrovať funkciu $f(x,y) = x^2 + y^2$ na oblasti $R = [0, 2] \times [0, 1]$.
+
+## Praktický výpočet v R
+
+Na výpočet použijeme numerickú integráciu pomocou balíka `cubature`.
+
+```{r}
+#| label: vypocet-integralu
+#| warning: false
+#| message: false
+
+# Definícia funkcie
+f <- function(x) { x[1]^2 + x[2]^2 }
+
+# Inštalácia (ak treba) a načítanie knižnice pre integráciu
+if(!require(cubature)) install.packages("cubature")
+library(cubature)
+
+# Výpočet dvojného integrálu na [0,2]x[0,1]
+vysledok <- adaptIntegrate(f, lowerLimit = c(0, 0), upperLimit = c(2, 1))
+
+# Uloženie hodnoty pre neskoršie použitie v texte
+hodnota_integralu <- round(vysledok$integral, 4)
+```
+
+Ako ukazuje výpočet vyššie, numerická hodnota integrálu je `r hodnota_integralu`
+
+## Vizualizácia výsledkov
+
+Aby sme si vedeli predstaviť, aký objem sme vlastne vypočítali, na @fig-vizualizacia je zobrazený povrch danej funkcie nad našou integračnou oblasťou.
+```{r}
+#| label: fig-vizualizacia
+#| fig-cap: "Vizualizácia funkcie f(x,y) = x^2 + y^2"
+#| warning: false
+#| message: false
+
+x <- seq(0, 2, length.out = 30)
+y <- seq(0, 1, length.out = 30)
+z <- outer(x, y, function(x, y) x^2 + y^2)
+
+# Quarto kontroluje či output je HTML 
+if (knitr::is_html_output()) {
+  #HTML -> Plotly
+  library(plotly)
+  plot_ly(x = ~x, y = ~y, z = ~z) |> 
+    add_surface() |>
+    layout(
+      title = "Vizualizácia funkcie f(x,y) = x^2 + y^2",
+      scene = list(
+        xaxis = list(title = "Os X"),
+        yaxis = list(title = "Os Y"),
+        zaxis = list(title = "f(x,y)")
+      )
+    )
+} else {
+  #PDF -> persp()
+  persp(x, y, z, 
+        theta = 30, phi = 30, expand = 0.5, col = "lightblue",
+        xlab = "Os X", ylab = "Os Y", zlab = "f(x,y)",
+        ticktype = "detailed",
+        main = "Povrch funkcie f(x,y) = x^2 + y^2")
+}
+```
+
+## Záver a zhodnotenie
+
+V tomto projekte sme úspešne aplikovali Fubiniho vetu na výpočet objemu pod plochou definovanou funkciou $f(x,y) = x^2 + y^2$. Pomocou systému R a knižnice cubature sme zistili, že objem tohto telesa na oblasti $R = [0, 2] \times [0, 1]$ je presne `r hodnota_integralu`.Využitie prostredia Quarto nám umožnilo elegantne prepojiť matematickú teóriu (@eq-fubini), výkonný kód na numerický výpočet a interaktívnu vizualizáciu (@fig-vizualizacia) do jedného reprodukovateľného dokumentu.
+
+## Literatúra
+::: {#refs}
+:::
+---
