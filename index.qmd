@@ -15,7 +15,6 @@ format:
        href: slides.html
      - text: "Dashboard"
        href: db.html
-
   pdf: default
   odt: default
   typst: 

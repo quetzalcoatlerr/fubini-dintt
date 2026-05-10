@@ -1,0 +1,66 @@
+---
+title: "Interaktivny suhrn vypočtu pomocou Fubiniho vety"
+author: Fiodar Manko
+format:
+  dashboard:
+     embed-resources: true
+     theme: default
+     orientation: rows
+     expandable: true
+     scrolling: false
+---
+
+## Row {height=50%}
+```{r}
+#| title: "Vypočet v kode"
+#| label: vypocet-integralu
+#| echo: true
+#| code-overflow: wrap
+#| warning: false
+#| message: false
+
+# Definícia funkcie
+f <- function(x) { x[1]^2 + x[2]^2 }
+
+# Inštalácia (ak treba) a načítanie knižnice pre integráciu
+if(!require(cubature)) install.packages("cubature")
+library(cubature)
+
+# Výpočet dvojného integrálu na [0,2]x[0,1]
+vysledok <- adaptIntegrate(f, lowerLimit = c(0, 0), upperLimit = c(2, 1))
+
+# Uloženie hodnoty pre neskoršie použitie v texte
+hodnota_integralu <- round(vysledok$integral, 4)
+```
+
+```{r}
+#| label: fig-vizualizacia
+#| fig-cap: "Vizualizácia funkcie f(x,y) = x^2 + y^2"
+#| cap-location: top
+#| width: 60%
+#| warning: false
+#| message: false
+
+x <- seq(0, 2, length.out = 30)
+y <- seq(0, 1, length.out = 30)
+z <- outer(x, y, function(x, y) x^2 + y^2)
+
+library(plotly)
+     plot_ly(x = ~x, y = ~y, z = ~z) |> 
+          add_surface() |>
+          layout(scene = list(
+                    xaxis = list(title = "Os X"),
+                    yaxis = list(title = "Os Y"),
+                    zaxis = list(title = "f(x,y)")
+                    )
+          )
+```
+
+## Row {height=60%}
+Vysledky
+
+Ako ukazuje výpočet vyššie, numerická hodnota integrálu je `r hodnota_integralu`
+
+Sme úspešne aplikovali Fubiniho vetu na výpočet objemu pod plochou definovanou funkciou $f(x,y) = x^2 + y^2$. Pomocou systému R a knižnice cubature sme zistili, že objem tohto telesa na oblasti $R = [0, 2] \times [0, 1]$ je presne `r hodnota_integralu`.
+
+---
